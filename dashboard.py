@@ -57,9 +57,16 @@ DATE_FORMAT = "%Y-%m-%d"
 
 # Helper functions
 def load_data(file_path: str) -> pd.DataFrame:
-    """Load and preprocess the data."""
+    """Load and preprocess the data. If file doesn't exist, generate sample data."""
     try:
-        df = pd.read_csv(file_path, parse_dates=['order_date'])
+        if not os.path.exists(file_path):
+            st.warning("No data file found. Generating sample data...")
+            from src.data_generator import generate_orders
+            df = generate_orders(1000)  # Generate 1000 sample orders
+            df.to_csv(file_path, index=False)
+            st.success(f"Generated sample data with {len(df)} records at {file_path}")
+        else:
+            df = pd.read_csv(file_path, parse_dates=['order_date'])
         
         # Ensure datetime is in the right format
         if not pd.api.types.is_datetime64_any_dtype(df['order_date']):
